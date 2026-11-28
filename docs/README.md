@@ -1,6 +1,6 @@
 # Documentation site
 
-The [published learning guide](https://blazor-mudblazor-starter.jonathanperis.tech/docs/) and [project overview](https://blazor-mudblazor-starter.jonathanperis.tech/) are an Astro static site deployed to GitHub Pages together with the [WebAssembly live demo](https://blazor-mudblazor-starter.jonathanperis.tech/demo/) under `/demo/`. The Blazor Server app runs separately; see the [application README](../README.md).
+The [published learning guide](https://jonathanperis.dev/blazor-mudblazor-starter/docs/) and [project overview](https://jonathanperis.dev/blazor-mudblazor-starter/) are an Astro static site deployed to GitHub Pages together with the [WebAssembly live demo](https://jonathanperis.dev/blazor-mudblazor-starter/demo/) under `/demo/`. The Blazor Server app runs separately; see the [application README](../README.md).
 
 ## Prerequisites
 
@@ -17,9 +17,9 @@ Run from this directory (`docs/`):
 | Command | Action |
 |---|---|
 | `bun install --frozen-lockfile` | Install the locked dependencies |
-| `npm run dev` | Start the Astro dev server at `http://localhost:4321/` |
+| `npm run dev` | Start the Astro dev server at `http://localhost:4321/blazor-mudblazor-starter/` |
 | `npm run build` | Build to `./out/` using Astro 7, Vite 8, and the Rust compiler |
-| `npm run preview` | Serve the built site at `http://localhost:4321/` |
+| `npm run preview` | Serve the built site at `http://localhost:4321/blazor-mudblazor-starter/` |
 | `npm run check:drift` | Verify README/wiki source-backed facts against current code and workflows |
 | `npm run check:types` | Check TypeScript source and configuration with TypeScript 7; does not type-check Astro templates |
 | `npm run check:rendered` | Verify built routes, metadata, links, assets, source references, Markdown, the 404 page, the demo entry point, and sitemap coverage |
@@ -50,7 +50,7 @@ Run `npm run build` before previewing or checking rendered HTML. To include the 
 | `out/` | Generated output, including `out/demo/` when prepared; ignored by Git |
 | `../scripts/check-docs-*.py` | Offline source and rendered-output verification |
 
-Add a Markdown topic, its `PAGE_METADATA` entry and its navigation category entry together. Wiki links target **site routes**, such as `../configuration/`, rather than `.md` files; read the published guide when navigating topics from GitHub. Use full GitHub `blob/main/` URLs for implementation source links. See the [authoring guide](https://blazor-mudblazor-starter.jonathanperis.tech/docs/documentation/) for verification boundaries and dependency maintenance.
+Add a Markdown topic, its `PAGE_METADATA` entry and its navigation category entry together. Wiki links target **site routes**, such as `../configuration/`, rather than `.md` files; read the published guide when navigating topics from GitHub. Use full GitHub `blob/main/` URLs for implementation source links. See the [authoring guide](https://jonathanperis.dev/blazor-mudblazor-starter/docs/documentation/) for verification boundaries and dependency maintenance.
 
 ## Publishing
 

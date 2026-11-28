@@ -11,9 +11,8 @@ export default defineConfig({
   },
   output: 'static',
   outDir: 'out',
-  // The custom domain serves this project at the host root. A repository
-  // base path would make every asset 404 once GitHub Pages leaves
-  // jonathanperis.github.io/blazor-mudblazor-starter/.
-  site: 'https://blazor-mudblazor-starter.jonathanperis.tech',
-  base: '',
+  // GitHub Pages serves this project under the user site's custom domain at
+  // its repository path, so every route and asset lives below the base.
+  site: 'https://jonathanperis.dev',
+  base: '/blazor-mudblazor-starter',
 });
