@@ -18,9 +18,9 @@
     "brand:render": "node scripts/render-brand.mjs"
   },
   "dependencies": {
-    "@astrojs/markdown-satteri": "^0.4.3",
-    "@astrojs/sitemap": "^3.7.4",
-    "astro": "^7.3.6"
+    "@astrojs/markdown-satteri": "^0.4.10",
+    "@astrojs/sitemap": "^3.7.6",
+    "astro": "^7.4.13"
   },
   "devDependencies": {
     "axe-core": "^4.14.0",
