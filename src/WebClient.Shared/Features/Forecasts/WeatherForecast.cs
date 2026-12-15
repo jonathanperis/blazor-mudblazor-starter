@@ -4,20 +4,36 @@ namespace WebClient.Shared.Features.Forecasts;
 
 public sealed class WeatherForecast : IValidatableObject
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public WeatherForecast()
+    {
+        Id = Guid.NewGuid();
+        Date = DateTime.Today;
+        TemperatureC = 20;
+        Summary = "Mild";
+    }
+
+    internal WeatherForecast(Guid id, DateTime? date, int? temperatureC, string summary)
+    {
+        Id = id;
+        Date = date;
+        TemperatureC = temperatureC;
+        Summary = summary;
+    }
+
+    public Guid Id { get; set; }
 
     [Required]
-    public DateTime? Date { get; set; } = DateTime.Today;
+    public DateTime? Date { get; set; }
 
     [Required, Range(-100, 100, ErrorMessage = "Use a temperature between -100 and 100 °C for this lab.")]
-    public int? TemperatureC { get; set; } = 20;
+    public int? TemperatureC { get; set; }
 
     [Required, StringLength(120)]
-    public string Summary { get; set; } = "Mild";
+    public string Summary { get; set; }
 
     public int? TemperatureF => TemperatureC is { } c ? (int)Math.Round(c * 9d / 5 + 32) : null;
 
-    public WeatherForecast Copy() => new() { Id = Id, Date = Date, TemperatureC = TemperatureC, Summary = Summary };
+    public WeatherForecast Copy() => new(Id, Date, TemperatureC, Summary);
 
     public void Apply(WeatherForecast draft)
     {

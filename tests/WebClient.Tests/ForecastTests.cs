@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Globalization;
 using WebClient.Shared.Features.Forecasts;
 using WebClient.Shared.Features.Learning;
 
@@ -89,6 +90,70 @@ public sealed class ForecastTests
         var catalog = new ForecastCatalog();
         var newest = catalog.Read(new ForecastQuery { Count = 10, Descending = true, PageSize = 10 });
         Assert.Equal(ForecastData.Generate(10).Select(r => r.Id).Reverse(), newest.Items.Select(r => r.Id));
+    }
+
+    [Fact]
+    public void Paging_and_max_count_slicing_preserve_order_and_bounds()
+    {
+        var catalog = new ForecastCatalog();
+        var all = ForecastData.Generate(ForecastData.MaxCount);
+        var middle = catalog.Read(new ForecastQuery { Count = ForecastData.MaxCount, Page = 2, PageSize = 25, Search = "   " });
+        Assert.Equal(ForecastData.MaxCount, middle.Total);
+        Assert.Equal(all.Skip(50).Take(25).Select(r => r.Id), middle.Items.Select(r => r.Id));
+
+        var desc = catalog.Read(new ForecastQuery { Count = 10, Page = 1, PageSize = 3, Descending = true });
+        Assert.Equal(10, desc.Total);
+        Assert.Equal(all.Take(10).Reverse().Skip(3).Take(3).Select(r => r.Id), desc.Items.Select(r => r.Id));
+
+        var pastEnd = catalog.Read(new ForecastQuery { Count = 10, Page = 5, PageSize = 3 });
+        Assert.Equal(10, pastEnd.Total);
+        Assert.Empty(pastEnd.Items);
+    }
+
+    [Theory]
+    [InlineData("Hot", "en-US", false)]
+    [InlineData("Hot", "en-US", true)]
+    [InlineData("absent phrase", "en-US", false)]
+    [InlineData("1/2/2026", "en-US", false)]
+    [InlineData("02/01/2026", "pt-BR", true)]
+    [InlineData("2026-01-02", "en-US", false)]
+    [InlineData("-15", "en-US", true)]
+    public void Search_matches_summary_dates_temperatures_and_ids_across_directions(string search, string cultureName, bool descending)
+    {
+        var rows = ForecastData.Generate(200);
+        var culture = CultureInfo.GetCultureInfo(cultureName);
+        var expected = rows.Where(row => MatchesReference(row, search, culture));
+        if (descending) expected = expected.Reverse();
+        var expectedList = expected.ToList();
+
+        var page = new ForecastCatalog().Read(new ForecastQuery { Count = 200, Search = search, Culture = cultureName, Descending = descending });
+        Assert.Equal(expectedList.Count, page.Total);
+        Assert.Equal(expectedList.Take(25).Select(r => r.Id), page.Items.Select(r => r.Id));
+
+        static bool MatchesReference(WeatherForecast row, string term, CultureInfo culture)
+        {
+            string?[] fields =
+            [
+                row.Summary,
+                row.Id.ToString(),
+                row.Date?.ToString("d", culture),
+                row.Date?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                row.TemperatureC?.ToString(culture),
+                row.TemperatureF?.ToString(culture)
+            ];
+            return fields.Any(value => value is not null && value.Contains(term, StringComparison.OrdinalIgnoreCase));
+        }
+    }
+
+    [Fact]
+    public void Search_matches_record_id_prefix_and_fahrenheit_temperature()
+    {
+        var row = ForecastData.Generate(10)[5];
+        var idPrefix = row.Id.ToString()[..8];
+        var catalog = new ForecastCatalog();
+        var byId = catalog.Read(new ForecastQuery { Count = 10, Search = idPrefix });
+        Assert.Equal(row.Id, Assert.Single(byId.Items).Id);
+        Assert.True(ForecastData.Matches(row, row.TemperatureF!.Value.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture));
     }
 
     [Theory]

@@ -45,12 +45,37 @@ public sealed class ForecastCatalog
     public ForecastPage Read(ForecastQuery query)
     {
         Validator.ValidateObject(query, new ValidationContext(query), true);
-        var culture = CultureInfo.GetCultureInfo(query.Culture);
+        var records = _records.Value;
         // Generated dates ascend with the row index, so ordering is a direction rather than a sort.
-        var rows = _records.Value.Take(query.Count);
-        if (query.Descending) rows = rows.Reverse();
-        var matches = rows.Where(row => ForecastData.Matches(row, query.Search, culture)).ToList();
-        return new ForecastPage(matches.Skip(query.Page * query.PageSize).Take(query.PageSize).ToList(), matches.Count);
+        var count = Math.Min(query.Count, records.Count);
+        var skip = (long)query.Page * query.PageSize;
+        if (string.IsNullOrWhiteSpace(query.Search))
+        {
+            if (skip >= count) return new ForecastPage([], count);
+            var start = (int)skip;
+            var take = Math.Min(query.PageSize, count - start);
+            var pageItems = new List<WeatherForecast>(take);
+            for (var i = 0; i < take; i++)
+            {
+                pageItems.Add(query.Descending ? records[count - 1 - start - i] : records[start + i]);
+            }
+            return new ForecastPage(pageItems, count);
+        }
+
+        var culture = CultureInfo.GetCultureInfo(query.Culture);
+        var filter = ForecastData.PrepareSearch(query.Search, culture);
+        var total = 0;
+        var items = new List<WeatherForecast>(query.PageSize);
+        var step = query.Descending ? -1 : 1;
+        var index = query.Descending ? count - 1 : 0;
+        for (var remaining = count; remaining > 0; remaining--, index += step)
+        {
+            var row = records[index];
+            if (!ForecastData.Matches(row, in filter)) continue;
+            if (total >= skip && items.Count < query.PageSize) items.Add(row);
+            total++;
+        }
+        return new ForecastPage(items, total);
     }
 }
 
