@@ -7,7 +7,7 @@
 ```json
 {
   "sdk": {
-    "version": "10.0.404",
+    "version": "10.0.405",
     "rollForward": "latestPatch"
   }
 }
