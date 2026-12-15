@@ -22,12 +22,18 @@ public static class SourceHighlighter
         |(?<keyword>\b(?:private|public|protected|internal|static|readonly|const|var|new|return|if|else|foreach|for|in|while|switch|case|default|break|async|await|void|int|bool|string|double|decimal|float|long|object|true|false|null|class|record|struct|enum|this|typeof|nameof|get|set|init|override|sealed|is|not|and|or|when|with)\b)
         |(?<type>\b[A-Z][A-Za-z0-9]*(?=\s*[.(\[]|<(?!/)|\s+[a-z_]\w*\s*[=;,)]))
         |(?<number>\b\d+(?:\.\d+)?\b)
-        """, RegexOptions.IgnorePatternWhitespace | RegexOptions.CultureInvariant);
+        """, RegexOptions.IgnorePatternWhitespace | RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
-    private static readonly (string Group, TokenKind Kind)[] Groups =
+    private static readonly (int Number, TokenKind Kind)[] Groups =
     [
-        ("comment", TokenKind.Comment), ("string", TokenKind.String), ("tag", TokenKind.Tag), ("razor", TokenKind.Razor),
-        ("attribute", TokenKind.Attribute), ("keyword", TokenKind.Keyword), ("type", TokenKind.Type), ("number", TokenKind.Number)
+        (Tokens.GroupNumberFromName("comment"), TokenKind.Comment),
+        (Tokens.GroupNumberFromName("string"), TokenKind.String),
+        (Tokens.GroupNumberFromName("tag"), TokenKind.Tag),
+        (Tokens.GroupNumberFromName("razor"), TokenKind.Razor),
+        (Tokens.GroupNumberFromName("attribute"), TokenKind.Attribute),
+        (Tokens.GroupNumberFromName("keyword"), TokenKind.Keyword),
+        (Tokens.GroupNumberFromName("type"), TokenKind.Type),
+        (Tokens.GroupNumberFromName("number"), TokenKind.Number)
     ];
 
     public static IReadOnlyList<SourceToken> Tokenize(string source)
@@ -37,7 +43,12 @@ public static class SourceHighlighter
         foreach (Match match in Tokens.Matches(source))
         {
             if (match.Index > position) tokens.Add(new(TokenKind.Text, source[position..match.Index]));
-            var kind = Groups.First(group => match.Groups[group.Group].Success).Kind;
+            var kind = TokenKind.Text;
+            var groups = match.Groups;
+            foreach (var (number, candidate) in Groups)
+            {
+                if (groups[number].Success) { kind = candidate; break; }
+            }
             tokens.Add(new(kind, match.Value));
             position = match.Index + match.Length;
         }

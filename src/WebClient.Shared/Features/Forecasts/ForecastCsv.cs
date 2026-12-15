@@ -46,7 +46,7 @@ public static class ForecastCsv
                 || !DateTime.TryParseExact(fields[1], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
                 || !int.TryParse(fields[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out var temperature))
                 throw new FormatException($"Row {i + 1}: expected unique ID, yyyy-MM-dd date, integer temperature, and summary.");
-            var row = new WeatherForecast { Id = id, Date = date, TemperatureC = temperature, Summary = Unescape(fields[3]) };
+            var row = new WeatherForecast(id, date, temperature, Unescape(fields[3]));
             var errors = new List<ValidationResult>();
             if (!Validator.TryValidateObject(row, new ValidationContext(row), errors, true))
                 throw new FormatException($"Row {i + 1}: {string.Join(' ', errors.Select(e => e.ErrorMessage))}");

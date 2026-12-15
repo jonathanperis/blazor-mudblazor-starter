@@ -66,7 +66,20 @@
     private int _seed = DefaultSeed;
     private long _generationMs;
     private string _search = "";
-    private bool Filter(WeatherForecast row) => ForecastData.Matches(row, _search);
+    private ForecastData.ForecastSearchFilter _searchFilter;
+    private string? _cachedSearch;
+    private CultureInfo? _cachedCulture;
+    private bool Filter(WeatherForecast row)
+    {
+        var culture = CultureInfo.CurrentCulture;
+        if (!ReferenceEquals(_cachedSearch, _search) || !ReferenceEquals(_cachedCulture, culture))
+        {
+            _cachedSearch = _search;
+            _cachedCulture = culture;
+            _searchFilter = ForecastData.PrepareSearch(_search, culture);
+        }
+        return ForecastData.Matches(row, in _searchFilter);
+    }
 
     protected override void OnInitialized() => Generate();
     private void Generate()
