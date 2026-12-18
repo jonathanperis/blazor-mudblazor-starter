@@ -121,4 +121,4 @@ Follow the [hosting guide](https://jonathanperis.dev/blazor-mudblazor-starter/do
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE). Bundled typefaces (`Fraunces`, `IBM Plex Sans`, `IBM Plex Mono`) are licensed under the SIL Open Font License 1.1 (`OFL-*.txt` alongside the font files in `src/WebClient.Shared/wwwroot/fonts/` and `docs/public/fonts/`).

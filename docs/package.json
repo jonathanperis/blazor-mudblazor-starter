@@ -2,6 +2,7 @@
   "name": "blazor-mudblazor-starter-docs",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "packageManager": "bun@1.4.2",
   "engines": {
