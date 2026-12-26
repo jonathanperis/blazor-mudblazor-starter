@@ -2,6 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Masthead from '@/components/Masthead.astro';
 import Colophon from '@/components/Colophon.astro';
+import SupportBlock from '@/components/SupportBlock.astro';
 import { PAGE_METADATA, SECTION_CATEGORIES, SECTION_ORDER } from '@/lib/sidebar.config';
 
 const modules = import.meta.glob('../../../wiki/*.md', { eager: true });
@@ -48,6 +49,7 @@ const roman = ['I', 'II', 'III', 'IV', 'V'];
         <div class="guide-extra">
           <a href={`${base}/demo/`}>Open the live demo</a>
           <a href={`${base}/`}>Project overview</a>
+          <a href={`${base}/#support`}>Support</a>
           <a href="https://github.com/jonathanperis/blazor-mudblazor-starter" rel="noopener noreferrer">Source on GitHub</a>
         </div>
       </nav>
@@ -59,6 +61,7 @@ const roman = ['I', 'II', 'III', 'IV', 'V'];
         {previous ? <a href={href(previous)} rel="prev"><small>Previous</small><span>{PAGE_METADATA[previous].label}</span></a> : <span></span>}
         {next ? <a href={href(next)} rel="next" class="pager-next"><small>Next</small><span>{PAGE_METADATA[next].label}</span></a> : <span></span>}
       </nav>
+      <SupportBlock variant="compact" idPrefix="docs-support" />
     </main>
 
     {sections.length > 1 && (

@@ -2,6 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Masthead from '@/components/Masthead.astro';
 import Colophon from '@/components/Colophon.astro';
+import SupportBlock from '@/components/SupportBlock.astro';
 import { labs, groupedGallery, galleryPages, samples } from '@/lib/catalog';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -137,6 +138,14 @@ const totalMinutes = allLabs.reduce((sum, lab) => sum + lab.minutes, 0);
 <span class="prompt">$ </span>cd blazor-mudblazor-starter
 <span class="prompt">$ </span>dotnet restore --locked-mode
 <span class="prompt">$ </span>dotnet run --project src/WebClient</code></pre>
+    </section>
+
+    <section class="section" id="support" aria-labelledby="support-title">
+      <div class="section-head">
+        <h2 id="support-title" class="section-title">Support this sandbox</h2>
+        <p class="section-note">Optional tips via Buy Me a Coffee or Pix.</p>
+      </div>
+      <SupportBlock variant="band" idPrefix="home-support" />
     </section>
   </main>
   <Colophon />
