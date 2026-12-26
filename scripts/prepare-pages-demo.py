@@ -6,6 +6,7 @@ precompressed copies (GitHub Pages compresses responses itself), and verifies th
 prerenderer (src/WebClient.Prerender) on the publish output first; app.html is the unrendered shell 404.html uses.
 """
 import argparse
+import os
 import re
 import shutil
 from pathlib import Path
@@ -34,12 +35,29 @@ def main():
         shutil.rmtree(target)
     shutil.copytree(source, target, ignore=shutil.ignore_patterns("*.br", "*.gz"))
 
+    ga_id = os.environ.get("PUBLIC_GA_ID", "").strip()
+    ga_snippet = ""
+    if re.fullmatch(r"G-[A-Z0-9]+", ga_id):
+        ga_snippet = (
+            f'    <script async src="https://www.googletagmanager.com/gtag/js?id={ga_id}"></script>\n'
+            "    <script>\n"
+            "      window.dataLayer = window.dataLayer || [];\n"
+            "      function gtag() { dataLayer.push(arguments); }\n"
+            "      window.gtag = gtag;\n"
+            "      gtag('js', new Date());\n"
+            f"      gtag('config', '{ga_id}');\n"
+            "    </script>\n"
+        )
+
     require((target / "app.html").is_file(), "missing app.html; run the prerenderer on the publish output first")
     pages = sorted(target.rglob("*.html"))
     for page in pages:
         text = page.read_text(encoding="utf-8")
         text, count = re.subn(r'<base href="/" />', f'<base href="{args.base}" />', text)
         require(count == 1, f'expected exactly one <base href="/" /> in {page.relative_to(target)}')
+        if ga_snippet:
+            text, ga_count = re.subn(r"</head>", lambda _: f"{ga_snippet}</head>", text, count=1)
+            require(ga_count == 1, f"expected </head> in {page.relative_to(target)}")
         page.write_text(text, encoding="utf-8")
     require(len(pages) > 100, f"expected a prerendered page per route, found {len(pages)} pages")
 
@@ -48,6 +66,8 @@ def main():
     scripts = re.findall(r'<script src="([^"]+)"', html)
     require(any(re.fullmatch(r"_framework/blazor\.webassembly\.[a-z0-9]+\.js", src) for src in scripts), "boot script is not fingerprinted")
     for src in scripts + re.findall(r'<link rel="stylesheet" href="([^"]+)"', html):
+        if src.startswith(("http://", "https://")):
+            continue
         require((target / src).is_file(), f"index.html references missing {src}")
     require(any((target / "_framework").glob("dotnet.*.js")), "missing .NET runtime loader")
     worker = (target / "service-worker.js").read_text(encoding="utf-8") if (target / "service-worker.js").is_file() else ""

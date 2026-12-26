@@ -49,7 +49,7 @@ Update direct dependency ranges deliberately, then run `bun update` to refresh t
 
 ## Analytics and privacy
 
-Setting the `PUBLIC_GA_ID` repository secret loads Google Analytics 4 on every page of the published guide. The ID must look like `G-XXXXXXX`; anything else is ignored. There is no consent banner, so set the secret only if your privacy notice and audience allow it. The demo never loads analytics.
+Setting the `PUBLIC_GA_ID` repository secret loads Google Analytics 4 on every page of the published guide and WebAssembly demo. The ID must look like `G-XXXXXXX`; anything else is ignored. There is no consent banner, so set the secret only if your privacy notice and audience allow it.
 
 ## Publishing
 
