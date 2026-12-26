@@ -38,7 +38,7 @@ def main():
     ga_id = os.environ.get("PUBLIC_GA_ID", "").strip()
     ga_style = ""
     ga_body = ""
-    if re.fullmatch(r"G-[A-Z0-9]+", ga_id):
+    if re.fullmatch(r"G-[A-Z0-9]+", ga_id, re.IGNORECASE) and not re.fullmatch(r"G-X+", ga_id, re.IGNORECASE):
         ga_style = (
             "    <style>\n"
             "      .analytics-consent {\n"
@@ -132,11 +132,14 @@ def main():
             "        const banner = document.getElementById('analytics-consent');\n"
             "        const apply = (choice) => {\n"
             "          if (choice === 'granted') {\n"
+            "            window.gtag = gtag;\n"
             "            gtag('consent', 'update', { analytics_storage: 'granted' });\n"
             "            load();\n"
-            "          } else if (loaded) {\n"
-            "            gtag('consent', 'update', { analytics_storage: 'denied' });\n"
-            "            delete window.gtag;\n"
+            "          } else {\n"
+            "            if (loaded) {\n"
+            "              gtag('consent', 'update', { analytics_storage: 'denied' });\n"
+            "              delete window.gtag;\n"
+            "            }\n"
             "            clearCookies();\n"
             "          }\n"
             "        };\n"
