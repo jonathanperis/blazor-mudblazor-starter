@@ -30,6 +30,7 @@
   },
   "overrides": {
     "css-what": "^8.1.0",
+    "domutils": ">=4.0.3",
     "semver": ">=7.8.6",
     "undici": "^8.12.2",
     "zod": "^4.6.6"
