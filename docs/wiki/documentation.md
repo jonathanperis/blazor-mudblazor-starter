@@ -49,7 +49,7 @@ Update direct dependency ranges deliberately, then run `bun update` to refresh t
 
 ## Analytics and privacy
 
-Setting the `PUBLIC_GA_ID` repository secret loads Google Analytics 4 on every page of the published guide and WebAssembly demo. The ID must look like `G-XXXXXXX`; anything else is ignored. There is no consent banner, so set the secret only if your privacy notice and audience allow it.
+Setting the `PUBLIC_GA_ID` repository secret enables Google Analytics 4 with Consent Mode v2 on every page of the published guide and WebAssembly demo. The ID must look like `G-XXXXXXX`; anything else is ignored. Every storage flag defaults to `denied`, and `gtag.js` is not requested until the visitor accepts in the opt-in banner (stored under the shared `jonathanperis.analytics-consent` key in `localStorage`). A footer "Analytics settings" button reopens the banner.
 
 ## Publishing
 
