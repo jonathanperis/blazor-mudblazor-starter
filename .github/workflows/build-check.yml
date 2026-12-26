@@ -64,6 +64,8 @@ jobs:
         env:
           PUBLIC_GA_ID: ${{ github.event_name != 'pull_request' && secrets.PUBLIC_GA_ID || '' }}
       - name: Publish and prerender the WebAssembly demo into the site
+        env:
+          PUBLIC_GA_ID: ${{ github.event_name != 'pull_request' && secrets.PUBLIC_GA_ID || '' }}
         run: |
           dotnet restore src/WebClient.Wasm --locked-mode
           dotnet restore src/WebClient.Prerender --locked-mode
